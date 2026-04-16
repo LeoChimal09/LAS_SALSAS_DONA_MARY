@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
+/* ─── Las Salsas Doña Mary — Brand Palette ─────────────────────────────────
+   Inspired by the warm brick storefront, lime-green trim, and the iconic
+   chip-and-salsa signage. Earthy dark base + salsa red, jalapeño green,
+   and tortilla-gold accents.
+──────────────────────────────────────────────────────────────────────────── */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-display: "Georgia", "Times New Roman", Times, serif;
+  --font-body: system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+
+  /* Base — bright storefront tones */
+  --background:        #f6f1e7;
+  --surface:           #fffdf8;
+  --surface-raised:    #f3eadc;
+  --border:            #d9c7aa;
+  --foreground:        #22180f;
+  --foreground-muted:  #6f5c47;
+  --foreground-secondary: var(--foreground-muted);
+  --site-nav-height: 64px;
+
+  /* Brand — Doña Mary identity */
+  --brand-red:         #b5312f;
+  --brand-red-light:   #cf4a41;
+  --brand-red-dark:    #8d2420;
+  --brand-pink:        var(--brand-red);
+  --brand-green:       #8aad2c;
+  --brand-green-light: #a3c942;
+  --brand-green-dark:  #6e8a22;
+
+  /* Accent palette */
+  --accent-gold:       #b9862a;
+  --accent-gold-light: #d9ab59;
+  --accent-orange:     #ca6d2e;
+  --accent-cream:      #fef9f0;
+  --accent-brown:      #7b3f21;
+  --accent-teal:       #2f7a52;
+  --accent-sky:        #2f81c9;
+  --accent-red:        #a92b28;
+
+  /* Atmosphere */
+  --card-background:         rgba(255, 253, 248, 0.94);
+  --card-background-raised:  rgba(248, 241, 230, 0.96);
+  --surface-glass:           rgba(255, 251, 244, 0.88);
+  --glow-pink:   0 0 0 1px rgba(181, 49, 47, 0.25), 0 10px 24px rgba(181, 49, 47, 0.16);
+  --glow-red:    0 0 0 1px rgba(181, 49, 47, 0.25), 0 10px 24px rgba(181, 49, 47, 0.16);
+  --glow-green:  0 0 0 1px rgba(138, 173, 44, 0.3), 0 10px 24px rgba(138, 173, 44, 0.18);
+  --shadow-soft: 0 6px 18px rgba(63, 35, 14, 0.12);
+  --shadow-deep: 0 14px 32px rgba(63, 35, 14, 0.18);
+  --hero-gradient: linear-gradient(180deg, #f8f3ea 0%, #f3ebdc 48%, #efe4d0 100%);
+  --festive-border: linear-gradient(90deg, var(--brand-red), var(--accent-orange), var(--accent-gold), var(--brand-green), var(--brand-red));
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-background:       var(--background);
+  --color-surface:          var(--surface);
+  --color-surface-raised:   var(--surface-raised);
+  --color-border:           var(--border);
+  --color-foreground:       var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+
+  --color-brand:            var(--brand-red);
+  --color-brand-light:      var(--brand-red-light);
+  --color-brand-dark:       var(--brand-red-dark);
+  --color-brand-green:      var(--brand-green);
+
+  --color-accent-gold:      var(--accent-gold);
+  --color-accent-orange:    var(--accent-orange);
+  --color-accent-teal:      var(--accent-teal);
+
+  --font-sans: var(--font-display);
+  --font-body: var(--font-body);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  position: relative;
+  background: var(--hero-gradient);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Top animated festive border stripe */
+body::before {
+  content: "";
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--festive-border);
+  background-size: 300% 100%;
+  animation: festive-shift 6s linear infinite;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+@keyframes festive-shift {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+/* Scroll-reveal animation */
+.reveal-up {
+  animation: reveal-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.altar-surface {
+  border: 1px solid rgba(123, 63, 33, 0.2);
+  background: rgba(255, 252, 245, 0.88);
+  box-shadow: var(--shadow-soft);
+}
+
+.surface-card {
+  background: var(--card-background);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
 }

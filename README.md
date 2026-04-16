@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Las Salsas Dona Mary
 
-## Getting Started
+Next.js 16 App Router storefront and order flow for Las Salsas Dona Mary.
 
-First, run the development server:
+## Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- MUI 7
+- Drizzle ORM
+- Vitest
+
+## Quick Start
+
+1. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Run the dev server
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+bun run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Open
 
-## Learn More
+http://localhost:3000
 
-To learn more about Next.js, take a look at the following resources:
+## Common Commands
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# Development
+bun run dev
+bun run dev:turbo
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Quality checks
+bun run lint
+bun run typecheck
+bun run check
 
-## Deploy on Vercel
+# Tests
+bun run test
+bun run test:run
+bun run test:ui
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Production build
+bun run build
+bun run start
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Database (Drizzle)
+bun run db:generate
+bun run db:migrate
+bun run db:push
+bun run db:studio
+```
+
+## Pre-Commit Validation
+
+Run this sequence before committing:
+
+```bash
+bun run check
+bun run test:run
+bun run build
+```
+
+## Main App Areas
+
+- Public routes: home, menu, cart, checkout, orders
+- Admin routes: order operations
+- API routes: auth, orders, payments, webhooks
+
+## Notes
+
+- Locale and UI text are managed in components/shared/I18nProvider.tsx.
+- Cart and order history persist in browser storage for local flow continuity.

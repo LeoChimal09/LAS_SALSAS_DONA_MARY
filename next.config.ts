@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingRoot: "/home/iuubnp2/las_salsas_dona_mary",
 };
 
 export default nextConfig;
