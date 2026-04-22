@@ -18,11 +18,11 @@ import CartMiniBar from "@/components/customer/CartMiniBar";
 import ConfirmActionDialog from "@/components/shared/ConfirmActionDialog";
 import SiteNavbar from "@/components/shared/SiteNavbar";
 import { useCart } from "@/features/cart/CartContext";
-import { useOrderHistory } from "@/features/checkout/OrderHistoryContext";
 import { formatOrderTimestamp } from "@/features/checkout/order-format";
 import { formatOrderEtaMinutes } from "@/features/checkout/order-status";
 import type { OrderStatus } from "@/features/checkout/checkout.types";
 import { useI18n } from "@/components/shared/I18nProvider";
+import { useOrdersApi } from "@/hooks/useOrdersApi";
 
 const STATUS_CONFIG: Record<OrderStatus, { color: "default" | "warning" | "info" | "success" | "error" }> = {
   pending: { color: "default" },
@@ -38,7 +38,6 @@ export default function OrderDetailPage() {
   const params = useParams<{ ref: string }>();
   const router = useRouter();
   const { cart, remakeOrder } = useCart();
-  const { getOrder, cancelOrder } = useOrderHistory();
   const { t } = useI18n();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmTitle, setConfirmTitle] = useState("");
@@ -48,10 +47,23 @@ export default function OrderDetailPage() {
   const [confirmAction, setConfirmAction] = useState<() => void>(() => () => {});
 
   const ref = String(params.ref ?? "");
-  const order = getOrder(ref);
+  const { order, loading, updateOrderStatus } = useOrdersApi({ ref, enabled: Boolean(ref) });
 
+  // Move useMemo hooks before any conditional returns to follow React Hooks rules
   const tax = useMemo(() => (order ? order.taxAmount : 0), [order]);
   const total = useMemo(() => (order ? order.totalPrice : 0), [order]);
+
+  if (loading) {
+    return (
+      <>
+        <SiteNavbar />
+        <CartMiniBar />
+        <Container maxWidth="md" sx={{ py: 6 }}>
+          <Typography color="text.secondary">{t("orders.loading")}</Typography>
+        </Container>
+      </>
+    );
+  }
 
   if (!order) {
     return (
@@ -109,7 +121,7 @@ export default function OrderDetailPage() {
     setConfirmLabel(t("orders.cancel"));
     setConfirmColor("error");
     setConfirmAction(() => () => {
-      cancelOrder(order.ref);
+      void updateOrderStatus(order.ref, "cancelled", { cancelledBy: "customer" });
       setConfirmOpen(false);
     });
     setConfirmOpen(true);

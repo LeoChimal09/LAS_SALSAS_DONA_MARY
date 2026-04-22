@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: las_salsas_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-lassalsasdonamary}
+      MYSQL_USER: ${MYSQL_USER:-lassalsasdonamary}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me-dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root-dev}
+    ports:
+      - "3307:3306"
+    volumes:
+      - las_salsas_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$${MYSQL_USER} -p$${MYSQL_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  las_salsas_mysql_data:

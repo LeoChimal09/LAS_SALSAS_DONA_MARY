@@ -1,9 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import type { CustomerProfile } from "../checkout/checkout.types";
-
-const STORAGE_KEY = "dona_mary_customer_profile";
 
 type CustomerProfileContextType = {
   profile: CustomerProfile | null;
@@ -16,27 +14,7 @@ type CustomerProfileContextType = {
 const CustomerProfileContext = createContext<CustomerProfileContextType | undefined>(undefined);
 
 export function CustomerProfileProvider({ children }: { children: React.ReactNode }) {
-  const [profile, setProfile] = useState<CustomerProfile | null>(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CustomerProfile) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  useEffect(() => {
-    try {
-      if (profile) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage failures
-    }
-  }, [profile]);
+  const [profile, setProfile] = useState<CustomerProfile | null>(null);
 
   const saveProfile = useCallback((newProfile: Partial<CustomerProfile>) => {
     const profileData: CustomerProfile = {

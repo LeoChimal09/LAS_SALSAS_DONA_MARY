@@ -1,9 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import type { OrderStatus, PlacedOrder, OrderEtaMinutes } from "./checkout.types";
-
-const STORAGE_KEY = "dona_mary_order_history";
 
 type OrderHistoryContextType = {
   orders: PlacedOrder[];
@@ -30,27 +28,7 @@ function generateOrderRef(): string {
 }
 
 export function OrderHistoryProvider({ children }: { children: React.ReactNode }) {
-  const [orders, setOrders] = useState<PlacedOrder[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as PlacedOrder[]) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  useEffect(() => {
-    try {
-      if (orders.length > 0) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage failures
-    }
-  }, [orders]);
+  const [orders, setOrders] = useState<PlacedOrder[]>([]);
 
   const addOrder = useCallback((order: PlacedOrder) => {
     setOrders((prev) => {
@@ -59,13 +37,7 @@ export function OrderHistoryProvider({ children }: { children: React.ReactNode }
         ref: order.ref || generateOrderRef(),
         placedAt: order.placedAt || new Date().toISOString(),
       };
-      const next = [orderWithRef, ...prev];
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage failures
-      }
-      return next;
+      return [orderWithRef, ...prev];
     });
   }, []);
 
@@ -75,29 +47,11 @@ export function OrderHistoryProvider({ children }: { children: React.ReactNode }
   );
 
   const updateStatus = useCallback((ref: string, status: OrderStatus) => {
-    setOrders((prev) => {
-      const next = prev.map((o) => (o.ref === ref ? { ...o, status } : o));
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage failures
-      }
-      return next;
-    });
+    setOrders((prev) => prev.map((o) => (o.ref === ref ? { ...o, status } : o)));
   }, []);
 
   const updateEta = useCallback((ref: string, etaMinutes: OrderEtaMinutes) => {
-    setOrders((prev) => {
-      const next = prev.map((o) =>
-        o.ref === ref ? { ...o, etaMinutes } : o
-      );
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage failures
-      }
-      return next;
-    });
+    setOrders((prev) => prev.map((o) => (o.ref === ref ? { ...o, etaMinutes } : o)));
   }, []);
 
   const cancelOrder = useCallback((ref: string) => {
@@ -110,46 +64,21 @@ export function OrderHistoryProvider({ children }: { children: React.ReactNode }
         }
         return o;
       });
-      if (cancelled) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // Ignore storage failures
-        }
-      }
       return next;
     });
     return cancelled;
   }, []);
 
   const dismissNotification = useCallback((ref: string) => {
-    setOrders((prev) => {
-      const next = prev.map((o) =>
-        o.ref === ref ? { ...o, notificationDismissedAt: new Date().toISOString() } : o
-      );
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Ignore storage failures
-      }
-      return next;
-    });
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.ref === ref ? { ...o, notificationDismissedAt: new Date().toISOString() } : o,
+      ),
+    );
   }, []);
 
   const removeFromHistory = useCallback((ref: string) => {
-    setOrders((prev) => {
-      const next = prev.filter((order) => order.ref !== ref);
-      try {
-        if (next.length > 0) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
-        }
-      } catch {
-        // Ignore storage failures
-      }
-      return next;
-    });
+    setOrders((prev) => prev.filter((order) => order.ref !== ref));
   }, []);
 
   return (

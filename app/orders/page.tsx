@@ -18,12 +18,10 @@ import ConfirmActionDialog from "@/components/shared/ConfirmActionDialog";
 import SiteNavbar from "@/components/shared/SiteNavbar";
 import { useCart } from "@/features/cart/CartContext";
 import { formatOrderTimestamp } from "@/features/checkout/order-format";
-import { useOrderHistory } from "@/features/checkout/OrderHistoryContext";
 import type { OrderStatus } from "@/features/checkout/checkout.types";
 import { canRemoveOrderFromHistory, formatOrderEtaMinutes } from "@/features/checkout/order-status";
 import { useI18n } from "@/components/shared/I18nProvider";
-
-const HIDDEN_ORDER_HISTORY_KEY = "mi_oaxaca_hidden_order_history";
+import { useOrdersApi } from "@/hooks/useOrdersApi";
 
 const STATUS_CONFIG: Record<OrderStatus, { color: "default" | "warning" | "info" | "success" | "error" }> = {
   pending: { color: "default" },
@@ -33,37 +31,14 @@ const STATUS_CONFIG: Record<OrderStatus, { color: "default" | "warning" | "info"
   cancelled: { color: "error" },
 };
 
-function loadHiddenOrderRefs() {
-  if (typeof window === "undefined") {
-    return [] as string[];
-  }
-
-  try {
-    const raw = localStorage.getItem(HIDDEN_ORDER_HISTORY_KEY);
-    if (!raw) {
-      return [];
-    }
-
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) {
-      return [];
-    }
-
-    return parsed.filter((value): value is string => typeof value === "string");
-  } catch {
-    localStorage.removeItem(HIDDEN_ORDER_HISTORY_KEY);
-    return [];
-  }
-}
-
 export default function OrdersPage() {
   const { t } = useI18n();
   const { cart, remakeOrder } = useCart();
-  const { orders, cancelOrder } = useOrderHistory();
+  const { orders, loading, error, updateOrderStatus } = useOrdersApi();
   const router = useRouter();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [showBottomFade, setShowBottomFade] = useState(false);
-  const [hiddenOrderRefs, setHiddenOrderRefs] = useState<string[]>(loadHiddenOrderRefs);
+  const [hiddenOrderRefs, setHiddenOrderRefs] = useState<string[]>([]);
   const [confirmState, setConfirmState] = useState<{
     open: boolean;
     title: string;
@@ -87,6 +62,7 @@ export default function OrdersPage() {
   const showOverflowMask = visibleOrders.length > 3;
   const pluralSuffix = (count: number) => (count === 1 ? "" : "s");
 
+  // Move useEffect before any conditional returns to follow React Hooks rules
   useEffect(() => {
     const el = scrollRef.current;
     if (!el || !showOverflowMask) {
@@ -107,6 +83,33 @@ export default function OrdersPage() {
       window.removeEventListener("resize", updateFade);
     };
   }, [showOverflowMask, visibleOrders.length]);
+
+  if (loading) {
+    return (
+      <>
+        <SiteNavbar />
+        <CartMiniBar />
+        <Container maxWidth="sm" sx={{ py: { xs: 4, md: 8 }, textAlign: "center" }}>
+          <Typography color="text.secondary">{t("orders.loading")}</Typography>
+        </Container>
+      </>
+    );
+  }
+
+  if (error) {
+    return (
+      <>
+        <SiteNavbar />
+        <CartMiniBar />
+        <Container maxWidth="sm" sx={{ py: { xs: 4, md: 8 }, textAlign: "center" }}>
+          <Stack spacing={2}>
+            <Typography variant="h5">{t("orders.unavailable")}</Typography>
+            <Typography color="text.secondary">{error}</Typography>
+          </Stack>
+        </Container>
+      </>
+    );
+  }
 
   const handleRemakeOrder = (orderOrders: typeof orders[number]["orders"]) => {
     if (cart.totalOrders > 0) {
@@ -166,9 +169,7 @@ export default function OrdersPage() {
       confirmColor: "error",
       onConfirm: () => {
         setHiddenOrderRefs((prev) => {
-          const next = [...new Set([...prev, ...removableOrders.map((o) => o.ref)])];
-          localStorage.setItem(HIDDEN_ORDER_HISTORY_KEY, JSON.stringify(next));
-          return next;
+          return [...new Set([...prev, ...removableOrders.map((o) => o.ref)])];
         });
         setConfirmState((prev) => ({ ...prev, open: false }));
       },
@@ -236,9 +237,7 @@ export default function OrdersPage() {
                                     return prev;
                                   }
 
-                                  const next = [...prev, order.ref];
-                                  localStorage.setItem(HIDDEN_ORDER_HISTORY_KEY, JSON.stringify(next));
-                                  return next;
+                                  return [...prev, order.ref];
                                 });
                                 setConfirmState((prev) => ({ ...prev, open: false }));
                               },
@@ -315,7 +314,9 @@ export default function OrdersPage() {
                                     confirmLabel: t("orders.cancel"),
                                     confirmColor: "error",
                                     onConfirm: () => {
-                                      cancelOrder(order.ref);
+                                      void updateOrderStatus(order.ref, "cancelled", {
+                                        cancelledBy: "customer",
+                                      });
                                       setConfirmState((prev) => ({ ...prev, open: false }));
                                     },
                                   })

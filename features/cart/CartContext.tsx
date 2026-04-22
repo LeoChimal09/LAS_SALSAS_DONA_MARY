@@ -4,7 +4,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -22,35 +21,9 @@ type CartContextType = {
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
-const CART_STORAGE_KEY = "dona_mary_cart";
-
-function loadOrdersFromStorage(): OrderEntry[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return [];
-    return parsed as OrderEntry[];
-  } catch {
-    return [];
-  }
-}
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [orders, setOrders] = useState<OrderEntry[]>(() => loadOrdersFromStorage());
-
-  useEffect(() => {
-    try {
-      if (orders.length === 0) {
-        localStorage.removeItem(CART_STORAGE_KEY);
-      } else {
-        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(orders));
-      }
-    } catch {
-      // Ignore storage failures.
-    }
-  }, [orders]);
+  const [orders, setOrders] = useState<OrderEntry[]>([]);
 
   const placeOrder = useCallback((lines: PendingLine[]) => {
     const cartItems: CartItem[] = lines.map(({ item, quantity }) => ({

@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import MuiThemeProvider from "@/components/shared/MuiThemeProvider";
 import { I18nProvider } from "@/components/shared/I18nProvider";
 import { CartProvider } from "@/features/cart/CartContext";
-import { OrderHistoryProvider } from "@/features/checkout/OrderHistoryContext";
 import { CustomerProfileProvider } from "@/features/customer/CustomerProfileContext";
 import "./globals.css";
 
@@ -36,9 +35,7 @@ export default function RootLayout({
         <I18nProvider>
           <MuiThemeProvider>
             <CustomerProfileProvider>
-              <CartProvider>
-                <OrderHistoryProvider>{children}</OrderHistoryProvider>
-              </CartProvider>
+              <CartProvider>{children}</CartProvider>
             </CustomerProfileProvider>
           </MuiThemeProvider>
         </I18nProvider>

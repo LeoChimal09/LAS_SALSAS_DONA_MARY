@@ -42,6 +42,10 @@ bun-debug.log*
 .env*
 !.env.example
 
+# local docker overrides
+docker-compose.override.yml
+docker-compose.local.yml
+
 # vercel
 .vercel
 
@@ -55,6 +59,11 @@ bun-debug.log*
 
 # drizzle
 .drizzle-studio-cache/
+
+# local database artifacts
+*.sql
+*.dump
+*.bak
 
 # typescript
 *.tsbuildinfo

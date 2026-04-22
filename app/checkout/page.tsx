@@ -25,14 +25,14 @@ import CartMiniBar from "@/components/customer/CartMiniBar";
 import SiteNavbar from "@/components/shared/SiteNavbar";
 import { useI18n } from "@/components/shared/I18nProvider";
 import { useCart } from "@/features/cart/CartContext";
-import { useOrderHistory } from "@/features/checkout/OrderHistoryContext";
-import type { PlacedOrder, PaymentMethod } from "@/features/checkout/checkout.types";
+import type { PaymentMethod } from "@/features/checkout/checkout.types";
 import { useCustomerProfile } from "@/features/customer/CustomerProfileContext";
+import { useOrdersApi } from "@/hooks/useOrdersApi";
 
 export default function CheckoutPage() {
   const { t } = useI18n();
   const { cart, clearCart } = useCart();
-  const { addOrder } = useOrderHistory();
+  const { createOrder } = useOrdersApi({ enabled: false });
   const { profile, updateProfile } = useCustomerProfile();
 
   const [formData, setFormData] = useState({
@@ -108,15 +108,11 @@ export default function CheckoutPage() {
     setIsSubmitting(true);
 
     try {
-      const generatedRef = `LSD-${Date.now().toString().slice(-6)}`;
       const subtotal = cart.totalPrice;
       const taxAmount = subtotal * 0.08;
       const totalWithTax = subtotal + taxAmount;
 
-      const order: PlacedOrder = {
-        ref: generatedRef,
-        placedAt: new Date().toISOString(),
-        status: "pending",
+      const createdOrder = await createOrder({
         form: {
           name: formData.customerName,
           phone: formData.customerPhone,
@@ -137,9 +133,7 @@ export default function CheckoutPage() {
         orders: cart.orders,
         totalPrice: totalWithTax,
         taxAmount,
-      };
-
-      addOrder(order);
+      });
 
       updateProfile({
         name: formData.customerName,
@@ -158,7 +152,7 @@ export default function CheckoutPage() {
       });
 
       clearCart();
-      setPlacedRef(order.ref);
+      setPlacedRef(createdOrder.ref);
     } catch {
       setErrors({ submit: t("checkout.submit_error") });
     } finally {
